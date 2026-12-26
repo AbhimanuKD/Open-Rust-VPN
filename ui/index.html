@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Rust VPN</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Guru Yantra Opening Splash Animation -->
+  <div id="yantraSplash" class="yantra-splash" role="presentation" title="Click to skip">
+    <div class="holo-grid-bg"></div>
+    <div class="scanline-overlay"></div>
+    <div class="yantra-emblem-box">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g class="yantra-assembly-group">
+          <polygon class="base-down-triangle" points="14,28 86,28 50,88" />
+          <line class="line-left" x1="14" y1="68" x2="50" y2="12" />
+          <line class="line-right" x1="86" y1="68" x2="50" y2="12" />
+          <line class="line-bottom" x1="14" y1="68" x2="86" y2="68" />
+          <circle class="center-light-dot" cx="50" cy="48" r="4.2" />
+        </g>
+      </svg>
+    </div>
+    <p class="splash-caption">Open Rust VPN</p>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark yantra-logo" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="14,28 86,28 50,88" stroke="#ef4444" stroke-width="6.5" stroke-linejoin="round" fill="rgba(239,68,68,0.12)" />
+            <line x1="14" y1="68" x2="50" y2="12" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round" />
+            <line x1="86" y1="68" x2="50" y2="12" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round" />
+            <line x1="14" y1="68" x2="86" y2="68" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round" />
+            <circle cx="50" cy="48" r="5" fill="#ff1a40" />
+          </svg>
+        </div>
+        <div>
+          <h1 data-i18n="title">Open Rust VPN</h1>
+          <span class="subtitle" data-i18n="subtitle">Zero-cost smart client · MIT</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="settingsBtn" class="icon-btn" aria-label="Settings">⚙</button>
+      </div>
+    </header>
+
+    <main class="main-card">
+      <div id="modePill" class="sim-pill" role="status">Simulation Mode — Install Cloudflare WARP (1.1.1.1) for real encryption</div>
+      <div class="mode-tabs" role="tablist" aria-label="Connection Mode">
+        <button class="mode-tab active" data-mode="auto" data-i18n="modeAuto">Auto</button>
+        <button class="mode-tab" data-mode="private" data-i18n="modePrivate">Private</button>
+        <button class="mode-tab" data-mode="country" data-i18n="modeCountry">Country</button>
+        <button class="mode-tab" data-mode="bypass" data-i18n="modeBypass">Bypass</button>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="panel-left">
+          <div class="connect-stage">
+            <button id="connectBtn" class="connect-btn off" aria-pressed="false">
+              <span class="power-icon" aria-hidden="true">⏻</span>
+              <span id="connectLabel" class="connect-label" data-i18n="connect">Connect</span>
+            </button>
+            <p id="statusText" class="status-text" data-i18n="statusOff">Not connected</p>
+            <p id="engineBadge" class="engine-badge">Engine: —</p>
+          </div>
+
+          <div class="selector-row">
+            <label for="countrySelect" data-i18n="countryLabel">Location</label>
+            <select id="countrySelect">
+              <option value="JP">Japan (JP · loading relays…)</option>
+            </select>
+          </div>
+
+          <div class="security-actions">
+            <button id="checkIpBtn" class="link-chip action-chip" type="button">Check Real IP &amp; WARP Security</button>
+            <a id="getWarpLink" class="link-chip accent-chip" href="https://1.1.1.1/" target="_blank" rel="noopener">Get Cloudflare WARP</a>
+          </div>
+        </div>
+
+        <div class="panel-right">
+          <section class="metrics-grid" aria-label="Connection Metrics">
+            <div class="metric-card">
+              <span class="metric-label">Public IP</span>
+              <strong id="publicIp">Local Network</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Privacy</span>
+              <strong id="privacyMeter" class="privacy-neutral">—</strong>
+            </div>
+          </section>
+
+          <p id="securityResult" class="security-note hidden"></p>
+
+          <div id="warningBanner" class="warning-banner hidden" role="alert">
+            <strong data-i18n="warnTitle">Volunteer Server Warning:</strong>
+            <span data-i18n="warnBody">A stranger runs this server. Do not open banks, email, or private accounts. Use HTTPS sites only.</span>
+          </div>
+        </div>
+      </div>
+
+      <section id="bottomTrayBar" class="bottom-tray-bar" aria-label="Live Speed &amp; Task Manager Tray Bar">
+        <div class="speed-panel">
+          <div class="speed-header">
+            <span class="speed-title">Live Speed Meter</span>
+            <span id="pingBadge" class="ping-badge">Ping: — ms</span>
+          </div>
+          <div class="speed-bars speed-bars-horizontal">
+            <div class="speed-row">
+              <div class="speed-meta">
+                <span>↓ Down</span>
+                <strong id="downSpeed">0.0 Mbps</strong>
+              </div>
+              <div class="bar-track"><div id="downBar" class="bar-fill bar-down"></div></div>
+            </div>
+            <div class="speed-row">
+              <div class="speed-meta">
+                <span>↑ Up</span>
+                <strong id="upSpeed">0.0 Mbps</strong>
+              </div>
+              <div class="bar-track"><div id="upBar" class="bar-fill bar-up"></div></div>
+            </div>
+            <div class="speed-row">
+              <div class="speed-meta">
+                <span>◉ Ping</span>
+                <strong id="pingValue">— ms</strong>
+              </div>
+              <div class="bar-track"><div id="pingBar" class="bar-fill bar-ping"></div></div>
+            </div>
+          </div>
+          <svg id="sparkline" class="sparkline" viewBox="0 0 320 44" preserveAspectRatio="none" aria-hidden="true">
+            <polyline id="downLine" fill="none" stroke="#10b981" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="0,42 320,42" />
+            <polyline id="upLine" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="0,42 320,42" />
+          </svg>
+        </div>
+
+        <section id="taskMgrStrip" class="taskmgr-strip" aria-label="Task Manager Monitor">
+          <div class="tm-item"><span>RX</span><strong id="tmRx">0.0 MB</strong></div>
+          <div class="tm-item"><span>TX</span><strong id="tmTx">0.0 MB</strong></div>
+          <div class="tm-item"><span>Relays</span><strong id="tmRelays">0</strong></div>
+          <div class="tm-item"><span>Uptime</span><strong id="tmUptime">0s</strong></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer-bar">
+      <span class="killswitch-pill" id="ksPill">● Kill Switch ON</span>
+      <button id="resetBtn" class="reset-btn" data-i18n="emergencyReset">Emergency Reset</button>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 data-i18n="settingsTitle">Settings</h2>
+        <button id="closeSettings" class="icon-btn">✕</button>
+      </div>
+      <div class="setting-item">
+        <div>
+          <strong data-i18n="killSwitchLabel">Kill Switch</strong>
+          <small data-i18n="killSwitchDesc">Block traffic if tunnel drops</small>
+        </div>
+        <input type="checkbox" id="killSwitchToggle" checked />
+      </div>
+      <div class="setting-item">
+        <div>
+          <strong data-i18n="autoConnectLabel">Auto-connect on start</strong>
+          <small data-i18n="autoConnectDesc">Connect automatically when app opens</small>
+        </div>
+        <input type="checkbox" id="autoConnectToggle" />
+      </div>
+      <div class="setting-item">
+        <div>
+          <strong data-i18n="publicNodesLabel">Allow public node lists</strong>
+          <small data-i18n="publicNodesDesc">Off by default — untrusted volunteers</small>
+        </div>
+        <input type="checkbox" id="publicNodesToggle" />
+      </div>
+      <div class="setting-item">
+        <div>
+          <strong>Automatic Updates</strong>
+          <small id="updateModeHint">ON = auto-check &amp; download · OFF = manual</small>
+        </div>
+        <input type="checkbox" id="autoUpdateToggle" checked />
+      </div>
+      <div class="setting-item">
+        <div>
+          <strong>Live Task Manager Monitor</strong>
+          <small>Poll live speed, ping &amp; relay stats every 1s</small>
+        </div>
+        <input type="checkbox" id="liveMonitorToggle" checked />
+      </div>
+      <div class="updates-section">
+        <div class="links-row">
+          <button id="clearCacheBtn" class="link-chip action-chip" type="button">Clear Cache &amp; Previous Data</button>
+        </div>
+        <small id="clearCacheStatus" class="links-hint">Removes cached relay list &amp; connection history, then refreshes.</small>
+      </div>
+      <div class="updates-section">
+        <div class="links-row">
+          <button id="checkUpdateBtn" class="link-chip action-chip" type="button">Check for Updates</button>
+          <button id="downloadUpdateBtn" class="link-chip action-chip accent-chip hidden" type="button">Download Update</button>
+        </div>
+        <small id="updateStatus" class="links-hint">Current version: v0.1.0</small>
+      </div>
+      <div class="updates-section">
+        <span class="links-title">Built-in WireGuard Engine (boringtun)</span>
+        <div class="links-row">
+          <button id="wgTestBtn" class="link-chip action-chip accent-chip" type="button">Test Encrypted Tunnel</button>
+          <button id="wgKeyBtn" class="link-chip action-chip" type="button">New Key Pair</button>
+        </div>
+        <small id="wgStatus" class="links-hint">Pure Rust Curve25519 + ChaCha20-Poly1305 ready</small>
+      </div>
+      <div class="links-section">
+        <span class="links-title">Links &amp; About</span>
+        <div class="links-row">
+          <a id="githubLink" class="link-chip icon-link" href="https://github.com/AbhimanuKD" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <a id="instagramLink" class="link-chip icon-link" href="https://www.instagram.com/abhimanu_011/" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="5"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            <span>Instagram</span>
+          </a>
+        </div>
+        <small class="links-hint">Open Rust VPN v0.1.0 · MIT License</small>
+      </div>
+      <p class="honest-note" data-i18n="honestNote">
+        UI Preview &amp; Simulation: Connects through free external networks (Riseup, VPN Gate, optional WARP, Tor, Psiphon). No servers are owned or billed by this app.
+      </p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

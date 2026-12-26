@@ -1,0 +1,16 @@
+[package]
+name = "vpn-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+vpn-core = { path = "../vpn-core" }
+tokio.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing-subscriber.workspace = true
+tao = "0.30"
+wry = "0.47"
+tray-icon = "0.19"
